@@ -1,0 +1,11 @@
+{
+  "name": "九龙湖 · 仅复核科研区链接",
+  "load_zones": ["research"],
+  "parts": [
+    {
+      "zone": "research",
+      "file": "../../.runtime/research/asset.blend",
+      "collection": "科研区 · 计算机楼"
+    }
+  ]
+}
