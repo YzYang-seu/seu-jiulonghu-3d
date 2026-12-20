@@ -36,7 +36,7 @@ def sky(kit, folder, group):
             scale_z = nt.nodes.new("ShaderNodeVectorMath")
             scale_z.location = (-1120, 740)
             scale_z.operation = "SCALE"
-            scale_z.inputs[0].default_value = (0., 0., .31)
+            scale_z.inputs[0].default_value = (0., 0., .164)
             nt.links.new(ray.outputs["Is Camera Ray"], scale_z.inputs["Scale"])
             lifted = nt.nodes.new("ShaderNodeVectorMath")
             lifted.location = (-880, 675)
@@ -68,7 +68,7 @@ def sky(kit, folder, group):
     light.angle = radians(.56)
     obj = kit.link(group, "验收 · 太阳", light, (40., -35., 75.))
     for frame, az, elev, energy, tint in [
-            (1, -75., 43., 4.87, (1., .904, .779)),
+            (1, -58., 42., 4.67, (1., .909, .796)),
             (2, -133., 8.7, 3.38, (1., .487, .184))]:
         u, v = radians(az), radians(elev)
         direction = Vector((cos(u)*cos(v), sin(u)*cos(v), sin(v)))
@@ -90,8 +90,8 @@ def cameras(kit, group, aim):
         fitted(name, *pose)
     kit.scene.camera = aim(kit, group, "东南", (58., -68., 9.3), (-28., 19., 11.5), 38.5, .021)
     aim(kit, group, "东入口", (22., 3.4, 1.68), (-2., 11.32, 2.27), 23.5, .187)
-    aim(kit, group, "院牌", (16.7, 3.16, 1.7), (9.55, 4.08, 2.74), 42., .034)
-    aim(kit, group, "塔楼", (16.54, -8.91, 1.76), (-1., 3.3, 13.6), 21., .048)
+    aim(kit, group, "院牌", (17.38, 1.51, 1.48), (9.48, 4.18, 2.74), 56., .004)
+    aim(kit, group, "塔楼", (14.65, -5.18, 1.72), (-1., 3.42, 13.28), 22.4, .015)
     aim(kit, group, "门廊", (12.2, 12.62, 1.61), (-5., 15.92, 2.06), 30., .123)
     aim(kit, group, "攒尖", (17., -19., 37.), (-7., 6., 23.5), 41.5)
     aim(kit, group, "庭院", (-62., 25., 2.3), (-19., 17., 4.3), 24., .132)
@@ -100,6 +100,24 @@ def cameras(kit, group, aim):
     aim(kit, group, "西南", (-138., -63., 37.), (-35., 21., 9.8), 36.1)
     aim(kit, group, "总平", (-35., 23., 155.), (-35., 23., 0.), 41.8)
     aim(kit, group, "窗列", (-2.2, -24., 11.5), (-20.7, -10.84, 11.8), 39.)
+
+
+def views(scene):
+    """Linked scenes for switching lenses without changing output aspect ratios."""
+    scene["如何查看"] = "第 1 帧自然日光，第 2 帧夕照。场景选择器中可切换横幅、塔楼和院牌。"
+    scene.render.use_overwrite = False
+    scene.render.filepath = "//renders/东南_"
+    if scene.compositing_node_group:
+        raise ValueError("请先复核竖幅场景的合成层引用")
+    for i, name in enumerate(("塔楼", "院牌"), start=2):
+        view = scene.copy()
+        view.use_fake_user = True
+        view.name = f"{i:02}  计算机楼 · {name}竖幅"
+        view.render.resolution_x, view.render.resolution_y = 1200, 1500
+        view.camera = view.objects[name]
+        view.render.filepath = "//renders/"+name+"_"
+        view.frame_set(1)
+    scene.frame_set(1)
 
 
 def stage(kit, folder, aim, options):

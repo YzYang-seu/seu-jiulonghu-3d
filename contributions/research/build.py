@@ -84,9 +84,11 @@ def build(b, options):
         sun.energy, sun.angle = 3.1, .012
         kit.link(group, "日光", sun, (0, 0, 25)).rotation_euler = (.83, -.43, -.18)
     if mode in {"before", "study"}:
-        from jlh_stage import stage
+        from jlh_stage import stage, views
         group = stage(kit, Path(options["assets"]), aim, options)
         campus_geometry(kit, group, options["context"], "验收 · 校园远景与扇形草坪")
+        scene.name = "01  计算机楼 · 横幅" if mode == "study" else "01  原体块 · 横幅"
+        views(scene)
     scene.frame_set(1)
     for area in b.context.screen.areas if b.context.screen else []:
         if area.type == "VIEW_3D":

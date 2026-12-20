@@ -87,7 +87,7 @@ def catalogue(anchor, angle, animate=False):
     veneer("plinth", "深灰面砖 · 勒脚", "676468", anchor, angle)
     windows("glass", "蓝灰中空窗", "e0e9e9", 1.75)
     windows("curtain", "门厅蓝绿镀膜玻璃", "d5e3e5", 2.18)
-    windows("stair", "楼梯间低铁玻璃", "eff6f5", 1.55)
+    windows("stair", "楼梯间低铁玻璃", "f4f8f6", 1.51)
     windows("clear", "入口透明玻璃", "eef6f6", 1.51)
     for key, name, color, rough, metal in [
             ("frame", "深蓝灰铝型材", "455464", .30, .59),
@@ -96,7 +96,7 @@ def catalogue(anchor, angle, animate=False):
             ("inox", "拉丝不锈钢", "cdd0cc", .23, .84),
             ("gold", "金属题字", "ecc069", .23, .81),
             ("bronze", "深色金属", "795224", .35, .73),
-            ("teal", "导视 · 氟碳面漆", "25666a", .43, .19)]:
+            ("teal", "导视 · 氟碳面漆", "347b7b", .43, .15)]:
         m.metal(key, name, rgb(color), rough, metal, .12 if key == "gold" else 0)
         if key == "teal":
             pos = m.node("TexCoord").outputs["Object"]

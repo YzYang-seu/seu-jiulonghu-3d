@@ -70,7 +70,7 @@ class Research(unittest.TestCase):
 
     def test_closed_inscriptions(self):
         data = make.lettering()
-        self.assertEqual(set(data), {"directory_en", "directory", "plaque", "name"})
+        self.assertEqual(set(data), {"directory_en", "directory", "plaque", "name", "rim", "crest"})
         for name, (vertices, faces) in data.items():
             with self.subTest(relief=name):
                 edges = Counter()

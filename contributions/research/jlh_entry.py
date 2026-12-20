@@ -1,5 +1,5 @@
 """The two stair curtains, the east entrance and its freestanding directory."""
-from math import cos, sin
+from math import atan2, cos, sin
 from jlh_parts import Part, centers, offset, EAST, WEST
 from jlh_facade import LEVELS, sash, grille, ac_unit
 import jlh_roof as roof
@@ -73,6 +73,17 @@ def stairs(tower=True):
         p.box("white", -2.11, -1.74, 3.57, 5.43, half-.238, half-.19)
         p.box("tube", -2.07, -1.78, 3.6, 5.4, half-.285, half-.237)
         p.box("room", -2.39, -.3, .38, 1.32, half, half+.78)
+        if tower:
+            # Pale stringers and landing nosings read through the tower glazing.
+            # Keep the outer stringer inside the width of each flight.
+            angle = atan2(12*rise, 3.60)
+            half_length = 1.8/cos(angle)
+            for j, y in enumerate((2.418, 6.592)):
+                mid = z0+(6+12*j)*rise-.173
+                p.box("frost", -4.2-half_length, -4.2+half_length, y-.057, y+.057,
+                      mid-.141, mid+.141, rot=(0, angle if j else -angle, 0))
+            for x0, x1, height in [(-8.63, -6., z0), (-2.4, -.27, half)]:
+                p.box("frost", x0, x1, .331, .37, height-.206, height)
         for y in (2.41, 6.6):
             p.column("inox", (-2.41, y, half+.903), (-1.33, y, half+.903), .035)
             p.column("steel", (-1.34, y, half), (-1.34, y, half+.905), .022)
@@ -102,7 +113,16 @@ def tower(kit, group):
                                   ("设备层", 20.30, 23.94, 1)]:
         kit.place(group, "角塔 · "+name, curtain(4.56, 3, z0, z1, floors, material="stair"),
                   (-.121, 2.22, 0), EAST)
-    kit.place(group, "角塔 · 折返梯与栏杆", stairs)
+    # The flights run parallel to the east-facing glass. The stair in the
+    # western return faces south and uses the unrotated version.
+    kit.place(group, "角塔 · 折返梯与栏杆", stairs, (0., 9., 0.), EAST)
+    lining = Part()
+    lining.box("room", -7.16, -6.96, 2.71, 6.6, .15, 20.08)
+    for z, top in zip(LEVELS, LEVELS[1:]):
+        lining.box("room", -8.61, -.37, .36, .419, z+.006, top-.006)
+        lining.box("room", -8.61, -.37, 8.592, 8.64, z+.006, top-.006)
+        lining.box("tube", -3.46, -1.84, 1.27, 1.54, top-.268, top-.19)
+    kit.place(group, "角塔 · 梯井内衬", lining)
     roof.lantern(kit, group)
 
 
@@ -229,14 +249,20 @@ def signs(kit, group, lettering):
     # Simplified architectural emblem, not a scan of the university seal.
     p.column("gold", (0., -.112, 4.038), (0., -.153, 4.038), .391, 64)
     p.column("white", (0., -.153, 4.038), (0., -.16, 4.038), .305, 64)
-    p.ring("bronze", (0., -.153, 4.038), (0., 1., 0.), .366, .008, 52)
+    p.ring("bronze", (0., -.153, 4.038), (0., 1., 0.), .375, .008, 64)
     p.ring("bronze", (0., -.16, 4.038), (0., 1., 0.), .306, .008, 52)
+    p.ring("steel", (0., -.146, 4.038), (0., 1., 0.), .394, .006, 64)
+    for x in (-.683, .683):
+        for z in (.28, 4.724):
+            p.column("bronze", (x, -.11, z), (x, -.12, z), .011, 8)
+    for x in (-.176, .176):
+        p.column("bronze", (x, -.153, 3.752), (x, -.16, 3.752), .011, 12)
     p.ring("gold", (0., -.063, 4.914), (0., 1., 0.), .051, .014, 24)
     for x in (-.69, .69):
         p.box("gold", x-.009, x+.009, -.117, -.11, .22, 4.76)
     for z in (3.505, .732):
         p.box("louver", -.659, .659, -.114, -.11, z, z+.009)
-    tri = [(-.276, 4.188), (0., 3.749), (.276, 4.188)]
+    tri = [(-.25, 4.169), (0., 3.774), (.25, 4.169)]
     p.add("teal", [(x, y, z) for y in (-.16, -.17) for x, z in tri],
           [(2, 1, 0), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)])
     for i, (x, z) in enumerate(tri):
@@ -250,6 +276,10 @@ def signs(kit, group, lettering):
         p.column("gold", (0, -.183, 4.205), (x, -.183, 4.156), .013, 8)
     at = (9.55, 5.43, 0.)
     kit.place(group, "院系导视 · 铜框", p, at, EAST)
+    inscription("rim", offset(at, EAST, 0., -.155, 4.038),
+                .004, "dark", "院系导视 · 环字")
+    inscription("crest", offset(at, EAST, 0., -.162, 4.038),
+                .004, "dark", "院系导视 · 铭文")
     inscription("directory", offset(at, EAST, 0., -.126, 3.27),
                 .032, "white", "院系导视 · 三列字")
     inscription("directory_en", offset(at, EAST, 0., -.113, 3.27),
